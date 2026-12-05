@@ -63,7 +63,7 @@ if (isLumi && query.has('appearance') && (query.get('appearance') !== appearance
   history.replaceState(null, '', location.pathname + '?' + query.toString() + location.hash);
 }
 const newPlainLumi = isLumi && appearance === 'plain';
-const newLumiImage = view => 'images/lumi-blue-20261205/' + view.id + '.jpg';
+const newLumiImage = view => 'images/lumi-plain-alpha-20261205/' + view.id + '.png';
 const isRainbowMagic = isLumi && appearance === 'rainbow-magic';
 const views = allViews;
 for (const option of [...angleSelect.options]) { if (!views.some(view => view.id === option.value)) option.remove(); }
