@@ -58,6 +58,8 @@ if (isLumi && query.has('appearance') && (query.get('appearance') !== appearance
   query.set('appearance', appearance);
   history.replaceState(null, '', location.pathname + '?' + query.toString() + location.hash);
 }
+const newPlainLumi = isLumi && appearance === 'plain';
+const newLumiImage = view => 'images/lumi-blue-20261205/' + view.id + '.jpg';
 const isRainbowMagic = isLumi && appearance === 'rainbow-magic';
 const views = allViews;
 for (const option of [...angleSelect.options]) { if (!views.some(view => view.id === option.value)) option.remove(); }
@@ -66,7 +68,7 @@ const isOriginal = isLumi && appearance === 'original';
 const viewCount = views.length;
 const imageRevision = jackCasual ? '20261004-jack-casual-v1' : isJack ? '20261025-jack-appearance-retired' : nomieCasting ? '20261004-nomie-magic-v5-approved' : isRainbowMagic ? '20261004-lumi-rainbow-magic-v4' : nomieHat ? '20261004-nomie-hat-v2-approved' : isNomie ? '20261004-nomie-natural-v7' : isDressed ? '20261004-lumi-v35-aligned' : isOriginal ? '20261004-lumi-original-v4' : isLumi ? '20261004-lumi-v22' : '20261025-individual-characters-only';
 const characterName = placeholderCharacter ? placeholderName : isJack ? 'Jack' : isNomie ? 'Nomie' : isLumi ? 'Lumi' : 'Jack';
-const imageSize = placeholderCharacter ? [600,600] : isJack ? null : nomieCasting ? null : isRainbowMagic ? [400, 560] : nomieHat ? null : isNomie ? null : isDressed ? [480, 600] : isOriginal ? null : isLumi ? [362, 543] : null;
+const imageSize = newPlainLumi ? null : placeholderCharacter ? [600,600] : isJack ? null : nomieCasting ? null : isRainbowMagic ? [400, 560] : nomieHat ? null : isNomie ? null : isDressed ? [480, 600] : isOriginal ? null : isLumi ? [362, 543] : null;
 for (const link of document.querySelectorAll('[data-character]')) {
   if (link.dataset.character === (placeholderCharacter || (isJack ? 'jack' : isNomie ? 'nomie' : isLumi ? 'lumi' : 'jack'))) link.setAttribute('aria-current', 'page');
   else link.removeAttribute('aria-current');
@@ -91,14 +93,16 @@ angleButtons.hidden = false;
 byId('view-help').textContent = 'Use the arrows or choose an angle. Tap the image to enlarge.';
 byId('character-caption').textContent = placeholderCharacter ? `${placeholderName} · Angle artwork to come` : jackCasual ? 'Jack · Casual' : isJack ? 'Jack · Crossed arms' : nomieCasting ? 'Nomie · Rainbow magic' : isRainbowMagic ? 'Lumi · Rainbow magic' : nomieHat ? 'Nomie · Natural braids & hat' : isNomie ? 'Nomie · Natural hair · Floral scarf' : isDressed ? 'Lumi · Hat & scarf' : isOriginal ? 'Lumi · Original' : isLumi ? 'Lumi · Plain · No clothing or accessories' : 'Jack · Crossed arms';
 byId('rainbow-magic-sheet').hidden = !isRainbowMagic;
-byId('lumi-sheet').hidden = !isLumi || appearance !== 'plain';
+byId('lumi-sheet').hidden = !newPlainLumi;
+byId('lumi-portrait').hidden = !newPlainLumi;
+byId('lumi-story').hidden = !newPlainLumi;
 const imageFolder = jackCasual ? 'jack-casual-v1/' : isJack ? 'jack-crossed-arms-v2/' : nomieCasting ? 'nomie-magic-v5/' : isRainbowMagic ? 'lumi-rainbow-magic-v4/' : nomieHat ? 'nomie-natural-hat-v2/' : isNomie ? 'nomie-natural-v7/' : isDressed ? 'lumi-hat-scarf-v35/' : isOriginal ? 'lumi-original-v4/' : isLumi ? 'lumi-plain-v22/' : 'jack-crossed-arms-v2/';
 const placeholderURL = view => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect x="50" y="50" width="500" height="500" rx="8" fill="#888888" fill-opacity=".08" stroke="#888888" stroke-opacity=".5" stroke-dasharray="5 8"/><text x="300" y="275" text-anchor="middle" font-family="system-ui,sans-serif" font-size="30" fill="#888888">${placeholderName}</text><text x="300" y="320" text-anchor="middle" font-family="system-ui,sans-serif" font-size="20" fill="#888888">${view.label}</text><text x="300" y="355" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" fill="#888888">Image placeholder</text></svg>`);
-const imageURL = view => placeholderCharacter ? placeholderURL(view) : `images/${imageFolder}${view.id}.png?v=${imageRevision}`;
+const imageURL = view => newPlainLumi ? newLumiImage(view) : placeholderCharacter ? placeholderURL(view) : `images/${imageFolder}${view.id}.png?v=${imageRevision}`;
 const nativeLossless = nomieCasting || nomieNatural || nomieHat || (isJack && !jackCasual);
-const displayURL = view => placeholderCharacter ? placeholderURL(view) : nativeLossless ? `display-lossless/${imageFolder}${view.id}.webp?v=${isJack && !jackCasual ? imageRevision : "royal-20261006"}` : `display-images/${imageFolder}${view.id}.webp?v=${isJack && !jackCasual ? imageRevision : "display-20261004"}`;
-const thumbnailURL = view => placeholderCharacter ? placeholderURL(view) : `thumbnails/${imageFolder}${view.id}.webp?v=${isJack && !jackCasual ? imageRevision : "royal-20261006"}`;
-const detailURL = view => nativeLossless ? displayURL(view) : imageURL(view);
+const displayURL = view => newPlainLumi ? newLumiImage(view) : placeholderCharacter ? placeholderURL(view) : nativeLossless ? `display-lossless/${imageFolder}${view.id}.webp?v=${isJack && !jackCasual ? imageRevision : "royal-20261006"}` : `display-images/${imageFolder}${view.id}.webp?v=${isJack && !jackCasual ? imageRevision : "display-20261004"}`;
+const thumbnailURL = view => newPlainLumi ? newLumiImage(view) : placeholderCharacter ? placeholderURL(view) : `thumbnails/${imageFolder}${view.id}.webp?v=${isJack && !jackCasual ? imageRevision : "royal-20261006"}`;
+const detailURL = view => newPlainLumi ? newLumiImage(view) : nativeLossless ? displayURL(view) : imageURL(view);
 const imageAlt = view => placeholderCharacter ? `${placeholderName}, ${view.label.toLowerCase()} image placeholder. Character artwork has not been added yet.` : jackCasual ? `Jack, ${view.label.toLowerCase()} view, in a cream T-shirt, short green gnome cap, grey jersey sweatpants with a charcoal right-knee patch and oatmeal left-knee patch, and knitted socks; one dark band on his right middle finger where visible, orange pendant at the front.` : isJack ? `Jack, viewed ${view.description}, in his green-and-orange gnome hat, woodland outfit and boots, with crossed arms, brown knee patches and no bag; his orange pendant is visible from the front.` : nomieCasting ? `Nomie, ${view.label.toLowerCase()} view, gently casting magic with open palms and long loose rainbow wool hair fading from a light pastel crown to richer coloured lengths with opalescent holographic highlights; mature longer-legged proportions, sage-grey floral dress and brown boots, no scarf, hat or handheld accessories.` : isRainbowMagic ? `Rainbow Lumi, viewed ${view.description}, gently glowing with a faceted crystal floating above his head across a clear air gap.` : nomieHat ? `Nomie, ${view.label.toLowerCase()} view, wearing her tall red floral felt hat, red floral scarf, sage-grey floral dress, cream knitted socks and fitted brown boots; natural brown-blonde hair, exactly two rear braids, longer legs and slimmer empty hands.` : isNomie ? `Nomie, ${view.label.toLowerCase()} view, with natural brown-to-blonde hair, two rear braids, red floral scarf, sage-grey floral dress and brown boots; no hat or handheld accessories.` : isDressed ? `Blue Lumi, viewed ${view.description}, wearing the multicoloured floppy hat with coral pompom and matching scarf with one golden star centred on the scarf front; swept hairstyle visible.` : isOriginal ? `Original Lumi, viewed ${view.description}, cropped from the original full-cast artwork.` : isLumi ? `Plain Lumi, viewed ${view.description}, without clothing or accessories.` : `Jack, viewed ${view.description}, in his woodland outfit with crossed arms.`;
 
 function setImageSize(img) {
